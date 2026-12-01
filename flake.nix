@@ -11,9 +11,9 @@
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/e7a3ca8092b61ff85b6a45bf863ea2b2d6a661b3";
-    ifrl.url = "github:heartpunk/ifrl/main";
+    ifrl.url = "github:heartpunk/ifrl/57aec6a76653d65a8ed8c3ef67a7551950e2fc01";
     lean4-nix = {
-      url = "github:heartpunk/lean4-nix/main";
+      url = "github:heartpunk/lean4-nix/83a94c54068dfbe697cce7bd056fcc27602b284b";
       inputs.nixpkgs.follows = "nixpkgs";
     };
   };
@@ -32,7 +32,7 @@
           python = pkgs.python312;
           developmentEnvironment = env.package;
           component = "ixyk";
-          workerContract = "ixyk-e7a3ca80-python312-lean430-procns-v1";
+          workerContract = "ixyk-e7a3ca80-python312-lean436-procns-v1";
           clientDependencies = env.package;
           contractProperty = "ixyk-nix-contract";
           endpointEnvironment = "IXYK_REAPI_ENDPOINT";
