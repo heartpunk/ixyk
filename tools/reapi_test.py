@@ -17,7 +17,7 @@ import argparse
 
 
 class ReapiTest(unittest.TestCase):
-    worker_settings = ("ixyk-nix-contract", "ixyk-e7a3ca80-python312-lean430-procns-v1", 2, 4096)
+    worker_settings = ("ixyk-nix-contract", "ixyk-e7a3ca80-python312-lean436-procns-v1", 2, 4096)
 
     def test_configuration_keeps_namespaces_and_loopback(self):
         config = configuration(Path('/tmp/state'), 51001, 51002, 3, '/nix/store/action',

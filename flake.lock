@@ -1,5 +1,39 @@
 {
   "nodes": {
+    "cosmic-ray-src": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1794332296,
+        "narHash": "sha256-nzs+U6iskgSX//2SogGkoObwYc4UTuKboUb95K7YAAc=",
+        "owner": "sixty-north",
+        "repo": "cosmic-ray",
+        "rev": "6c490ce16443d0c6c11edd6e6d36c34b153c8607",
+        "type": "github"
+      },
+      "original": {
+        "owner": "sixty-north",
+        "ref": "master",
+        "repo": "cosmic-ray",
+        "type": "github"
+      }
+    },
+    "exit-codes-src": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1607330262,
+        "narHash": "sha256-5W9HOCWIisorcnbCpM7Y7g0wFE2ViBfrzwAyeHRUmfo=",
+        "owner": "sixty-north",
+        "repo": "exit-codes",
+        "rev": "efc1ba7a1ac11330f752b4ca8e4997141ec05626",
+        "type": "github"
+      },
+      "original": {
+        "owner": "sixty-north",
+        "ref": "master",
+        "repo": "exit-codes",
+        "type": "github"
+      }
+    },
     "flake-parts": {
       "inputs": {
         "nixpkgs-lib": "nixpkgs-lib"
@@ -38,16 +72,18 @@
     },
     "ifrl": {
       "inputs": {
+        "cosmic-ray-src": "cosmic-ray-src",
+        "exit-codes-src": "exit-codes-src",
         "lean4-nix": "lean4-nix",
-        "nixpkgs": "nixpkgs_2",
+        "nixpkgs": "nixpkgs",
         "rust-overlay": "rust-overlay"
       },
       "locked": {
-        "lastModified": 1792706511,
-        "narHash": "sha256-DvGX55yQG0fvpADDrqd8abUu/40vzSWx66DrqbWoWt4=",
+        "lastModified": 1796092384,
+        "narHash": "sha256-fQotmJT2kShXTz7ODXAcvcVwGbBv3dGHMXL4ZqG6BuE=",
         "owner": "heartpunk",
         "repo": "ifrl",
-        "rev": "15dc1fb9861fd99158da24ef7c3b2c31352d1427",
+        "rev": "c1cea549de71e22eb6231361bd532ee004996ac3",
         "type": "github"
       },
       "original": {
@@ -66,11 +102,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1791835095,
-        "narHash": "sha256-exAyn2EJ0jeWTElQNsMzcTYK28EjR1cZwYFkEihp/KY=",
+        "lastModified": 1796092272,
+        "narHash": "sha256-OaXpQwzXxrHVA/GBsIfkHQar78hbty/8FtXvoOj6RSY=",
         "owner": "heartpunk",
         "repo": "lean4-nix",
-        "rev": "016ac348e901dc8d924c0d768a5ca9aee86e1763",
+        "rev": "71d7ab05cf5c7048ce8604c9958e60543f9f5f33",
         "type": "github"
       },
       "original": {
@@ -88,33 +124,33 @@
         ]
       },
       "locked": {
-        "lastModified": 1791835095,
-        "narHash": "sha256-exAyn2EJ0jeWTElQNsMzcTYK28EjR1cZwYFkEihp/KY=",
+        "lastModified": 1796092272,
+        "narHash": "sha256-OaXpQwzXxrHVA/GBsIfkHQar78hbty/8FtXvoOj6RSY=",
         "owner": "heartpunk",
         "repo": "lean4-nix",
-        "rev": "016ac348e901dc8d924c0d768a5ca9aee86e1763",
+        "rev": "71d7ab05cf5c7048ce8604c9958e60543f9f5f33",
         "type": "github"
       },
       "original": {
         "owner": "heartpunk",
-        "repo": "lean4-nix",
         "ref": "main",
+        "repo": "lean4-nix",
         "type": "github"
       }
     },
     "nixpkgs": {
       "locked": {
-        "lastModified": 1783776592,
-        "narHash": "sha256-UgCQzxeWI75XM8G+hPrPh+MKzEPjG3SpAj7dtqSbksA=",
+        "lastModified": 1795304893,
+        "narHash": "sha256-3z9lWromLGV2A6KzZicX2ETYK/Nawr3V3SoSI3uWLUk=",
         "owner": "NixOS",
         "repo": "nixpkgs",
-        "rev": "e7a3ca8092b61ff85b6a45bf863ea2b2d6a661b3",
+        "rev": "64ddccbf374aab3ea6affce4244416f3bc0028da",
         "type": "github"
       },
       "original": {
         "owner": "NixOS",
+        "ref": "master",
         "repo": "nixpkgs",
-        "rev": "e7a3ca8092b61ff85b6a45bf863ea2b2d6a661b3",
         "type": "github"
       }
     },
@@ -150,17 +186,17 @@
     },
     "nixpkgs_2": {
       "locked": {
-        "lastModified": 1792639085,
-        "narHash": "sha256-cQ0kF9ap1THu88jUtj5j589q8jsZJ13KF+E6BjOLiQw=",
+        "lastModified": 1783776592,
+        "narHash": "sha256-UgCQzxeWI75XM8G+hPrPh+MKzEPjG3SpAj7dtqSbksA=",
         "owner": "NixOS",
         "repo": "nixpkgs",
-        "rev": "e79d204daf01f8a877f7b2ce7324874ce9c84676",
+        "rev": "e7a3ca8092b61ff85b6a45bf863ea2b2d6a661b3",
         "type": "github"
       },
       "original": {
         "owner": "NixOS",
         "repo": "nixpkgs",
-        "rev": "e79d204daf01f8a877f7b2ce7324874ce9c84676",
+        "rev": "e7a3ca8092b61ff85b6a45bf863ea2b2d6a661b3",
         "type": "github"
       }
     },
@@ -168,7 +204,7 @@
       "inputs": {
         "ifrl": "ifrl",
         "lean4-nix": "lean4-nix_2",
-        "nixpkgs": "nixpkgs"
+        "nixpkgs": "nixpkgs_2"
       }
     },
     "rust-overlay": {
@@ -179,17 +215,17 @@
         ]
       },
       "locked": {
-        "lastModified": 1785216007,
-        "narHash": "sha256-KrGilCiFVxEQOaBD3TODhklZzE7uICQvqsBWgycIABA=",
+        "lastModified": 1794995857,
+        "narHash": "sha256-XWidHsxcg0iQuGea4URxcPV3rY+dB595L3Xs2xFrsPo=",
         "owner": "oxalica",
         "repo": "rust-overlay",
-        "rev": "8ec8a5a41f8d8244e672829c9cd705416139d3f0",
+        "rev": "6b05b928a40211beecaaa294e6f719aa2145a2a8",
         "type": "github"
       },
       "original": {
         "owner": "oxalica",
+        "ref": "master",
         "repo": "rust-overlay",
-        "rev": "8ec8a5a41f8d8244e672829c9cd705416139d3f0",
         "type": "github"
       }
     }

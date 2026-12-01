@@ -23,7 +23,7 @@ def applyBvBin (op : BvBinOp) (left right : BitVec width) : BitVec width :=
   | .add => left + right
   | .sub => left - right
   | .mul => left * right
-  | .udiv => if right == 0 then ~~~(0 : BitVec width) else left / right
+  | .udiv => BitVec.smtUDiv left right
   | .urem => left % right
   | .and => left &&& right
   | .or => left ||| right
@@ -68,10 +68,10 @@ mutual
     | env, .concat _ _ high low => high.eval env ++ low.eval env
     | env, .select _ _ array index => array.eval env (index.eval env)
     | env, .store _ _ array index value => fun candidate =>
-        if candidate = index.eval env then value.eval env else array.eval env candidate
+        if candidate.toNat = (index.eval env).toNat then value.eval env else array.eval env candidate
     | env, .bvCmp op _ left right => applyBvCmp op (left.eval env) (right.eval env)
     | env, .eqBool left right => left.eval env == right.eval env
-    | env, .eqBv _ left right => left.eval env == right.eval env
+    | env, .eqBv _ left right => (left.eval env).toNat == (right.eval env).toNat
     | env, .letPar bindings body => body.eval (bindings.eval env)
 
   def Bindings.eval : Bindings context extended → Env context → Env extended
