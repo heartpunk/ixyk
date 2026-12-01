@@ -61,7 +61,7 @@ jobs:
         if: steps.changes.outputs.lint == 'true'
         shell: bash
         run: |
-          revision=$(jq -er '.nodes.nixpkgs.locked.rev' flake.lock)
+          revision=$(jq -er '.nodes[.nodes.root.inputs.nixpkgs].locked.rev' flake.lock)
           [[ "$revision" =~ ^[0-9a-f]{40}$ ]]
           nixpkgs="github:NixOS/nixpkgs/$revision"
           nix shell "$nixpkgs#ruff" "$nixpkgs#bazel-buildtools" "$nixpkgs#actionlint" \
