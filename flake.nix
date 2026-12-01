@@ -11,9 +11,9 @@
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/e7a3ca8092b61ff85b6a45bf863ea2b2d6a661b3";
-    ifrl.url = "github:heartpunk/ifrl/57aec6a76653d65a8ed8c3ef67a7551950e2fc01";
+    ifrl.url = "github:heartpunk/ifrl/5010e961a5cf1729ebfee8a2befcdb2d5cf52cc7";
     lean4-nix = {
-      url = "github:heartpunk/lean4-nix/83a94c54068dfbe697cce7bd056fcc27602b284b";
+      url = "github:heartpunk/lean4-nix/e53f1b92e2b4fe930261c16ffceb023d1a40153f";
       inputs.nixpkgs.follows = "nixpkgs";
     };
   };

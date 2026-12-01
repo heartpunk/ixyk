@@ -12,7 +12,7 @@ bazel_dep(name = "rules_python", version = "2.5.1")
 bazel_dep(name = "ifrl", version = "0.1.0")
 git_override(
     module_name = "ifrl",
-    commit = "57aec6a76653d65a8ed8c3ef67a7551950e2fc01",
+    commit = "5010e961a5cf1729ebfee8a2befcdb2d5cf52cc7",
     remote = "https://github.com/heartpunk/ifrl.git",
 )
 

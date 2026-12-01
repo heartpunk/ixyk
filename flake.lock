@@ -79,17 +79,17 @@
         "rust-overlay": "rust-overlay"
       },
       "locked": {
-        "lastModified": 1796089521,
-        "narHash": "sha256-TOZcorvl/hfxnqbEqFl3sZbPojQXXSQMB2OTyf3eqCM=",
+        "lastModified": 1796091950,
+        "narHash": "sha256-YTMqZmeiFzcAsQvJFaDll7gq0JD5HtVhg8OtVrNhSUo=",
         "owner": "heartpunk",
         "repo": "ifrl",
-        "rev": "57aec6a76653d65a8ed8c3ef67a7551950e2fc01",
+        "rev": "5010e961a5cf1729ebfee8a2befcdb2d5cf52cc7",
         "type": "github"
       },
       "original": {
         "owner": "heartpunk",
         "repo": "ifrl",
-        "rev": "57aec6a76653d65a8ed8c3ef67a7551950e2fc01",
+        "rev": "5010e961a5cf1729ebfee8a2befcdb2d5cf52cc7",
         "type": "github"
       }
     },
@@ -102,17 +102,17 @@
         ]
       },
       "locked": {
-        "lastModified": 1796089426,
-        "narHash": "sha256-k9GgEP5HCsjhzfq5gOffs4BQbFkb8acmC2QCWc+PdtU=",
+        "lastModified": 1796091680,
+        "narHash": "sha256-OaXpQwzXxrHVA/GBsIfkHQar78hbty/8FtXvoOj6RSY=",
         "owner": "heartpunk",
         "repo": "lean4-nix",
-        "rev": "83a94c54068dfbe697cce7bd056fcc27602b284b",
+        "rev": "e53f1b92e2b4fe930261c16ffceb023d1a40153f",
         "type": "github"
       },
       "original": {
         "owner": "heartpunk",
         "repo": "lean4-nix",
-        "rev": "83a94c54068dfbe697cce7bd056fcc27602b284b",
+        "rev": "e53f1b92e2b4fe930261c16ffceb023d1a40153f",
         "type": "github"
       }
     },
@@ -124,17 +124,17 @@
         ]
       },
       "locked": {
-        "lastModified": 1796089426,
-        "narHash": "sha256-k9GgEP5HCsjhzfq5gOffs4BQbFkb8acmC2QCWc+PdtU=",
+        "lastModified": 1796091680,
+        "narHash": "sha256-OaXpQwzXxrHVA/GBsIfkHQar78hbty/8FtXvoOj6RSY=",
         "owner": "heartpunk",
         "repo": "lean4-nix",
-        "rev": "83a94c54068dfbe697cce7bd056fcc27602b284b",
+        "rev": "e53f1b92e2b4fe930261c16ffceb023d1a40153f",
         "type": "github"
       },
       "original": {
         "owner": "heartpunk",
         "repo": "lean4-nix",
-        "rev": "83a94c54068dfbe697cce7bd056fcc27602b284b",
+        "rev": "e53f1b92e2b4fe930261c16ffceb023d1a40153f",
         "type": "github"
       }
     },
