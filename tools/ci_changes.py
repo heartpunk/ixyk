@@ -36,7 +36,7 @@ DOCKER_INPUTS = (BLANK_VM_INPUTS - {
 }
 CACHE_INPUTS = (BLANK_VM_INPUTS - {
     "tools/ci_blank_vm.sh", "tools/ci_blank_guest.sh",
-}) | {".github/workflows/cachix.yml", "tools/ci_cachix_restore.py", "tools/ci_cachix_restore_test.py"}
+}) | {".github/workflows/cachix.yml", "tools/ci_cache_restore.py", "tools/ci_cache_restore_test.py"}
 ALL_SUITES = SUITES | {"newcomer", "blank_vm", "docker", "cache"}
 
 
