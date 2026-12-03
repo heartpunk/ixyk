@@ -24,11 +24,14 @@ jobs:
         id: changes
   publish:
     needs: changes
-    # Only branches in this repository may publish; fork PRs use the public cache.
+    # Keep the existing test matrix for repository branches; only main can publish.
     if: >-
       needs.changes.outputs.cache == 'true' &&
       github.repository == 'heartpunk/ixyk' &&
       (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
+    permissions:
+      contents: read
+      id-token: write
     strategy:
       fail-fast: false
       matrix:
@@ -53,28 +56,38 @@ jobs:
           name: ixyk
           extraPullNames: ifrl
           skipPush: true
+      - name: Configure the fleet cache
+        if: >-
+          github.repository == 'heartpunk/ixyk' && github.event_name == 'push' &&
+          github.ref == 'refs/heads/main' && vars.ATTIC_CI_ENABLED == 'true'
+        uses: heartpunk/ifrl/.github/actions/fleet-cache-read@0dbf02f40af9651f339b0f862fbfb8807d810943
+        with:
+          client-id: ${{ vars.ATTIC_TS_CLIENT_ID }}
+          audience: ${{ vars.ATTIC_TS_AUDIENCE }}
+          public-key: ${{ vars.ATTIC_PUBLIC_KEY }}
       - name: Realize and test explicit publication roots
         shell: bash
         run: |
           set -euo pipefail
-          nix develop --profile "$RUNNER_TEMP/dev-profile" --command python tools/dev_smoke.py
-          nix build .#dev-environment --out-link "$RUNNER_TEMP/dev-environment"
-          "$RUNNER_TEMP/dev-environment/bin/ixyk-dev" python tools/dev_smoke.py
-          roots=("$RUNNER_TEMP/dev-profile" "$RUNNER_TEMP/dev-environment")
+          roots="$RUNNER_TEMP/fleet-roots"
+          mkdir -p "$roots"
+          nix develop --profile "$roots/dev-profile" --command python tools/dev_smoke.py
+          nix build .#dev-environment --out-link "$roots/dev-environment"
+          "$roots/dev-environment/bin/ixyk-dev" python tools/dev_smoke.py
           if [[ '${{ matrix.system }}' == x86_64-linux ]]; then
-            nix build .#reapi --out-link "$RUNNER_TEMP/reapi"
-            roots+=("$RUNNER_TEMP/reapi")
+            nix build .#reapi --out-link "$roots/reapi"
           fi
-          nix path-info "${roots[@]}" > "$RUNNER_TEMP/roots.txt"
-          nix path-info --recursive "${roots[@]}" | jq -R . | jq -s . > "$RUNNER_TEMP/closure.json"
+          nix path-info --recursive "$roots"/* | jq -R . | jq -s . > "$RUNNER_TEMP/closure.json"
       - name: Publish tested closures
-        env:
-          CACHIX_AUTH_TOKEN: ${{ secrets.CACHIX_AUTH_TOKEN }}
-        shell: bash
-        run: |
-          set -euo pipefail
-          test -n "$CACHIX_AUTH_TOKEN"
-          cachix push ixyk < "$RUNNER_TEMP/roots.txt"
+        if: >-
+          github.repository == 'heartpunk/ixyk' && github.event_name == 'push' &&
+          github.ref == 'refs/heads/main' && vars.ATTIC_CI_ENABLED == 'true'
+        uses: heartpunk/ifrl/.github/actions/fleet-cache-publish@0dbf02f40af9651f339b0f862fbfb8807d810943
+        with:
+          roots-directory: ${{ runner.temp }}/fleet-roots
+          attic-token: ${{ secrets.ATTIC_PUSH_TOKEN }}
+          cachix-name: ixyk
+          cachix-token: ${{ secrets.CACHIX_AUTH_TOKEN }}
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: cachix-closure-${{ matrix.system }}
@@ -83,6 +96,12 @@ jobs:
           if-no-files-found: error
   restore:
     needs: publish
+    if: >-
+      github.repository == 'heartpunk/ixyk' && github.event_name == 'push' &&
+      github.ref == 'refs/heads/main' && vars.ATTIC_CI_ENABLED == 'true'
+    permissions:
+      contents: read
+      id-token: write
     strategy:
       fail-fast: false
       matrix:
@@ -102,17 +121,25 @@ jobs:
           github_access_token: ${{ github.token }}
           extra_nix_config: |
             accept-flake-config = true
+      - name: Configure the fleet cache
+        uses: heartpunk/ifrl/.github/actions/fleet-cache-read@0dbf02f40af9651f339b0f862fbfb8807d810943
+        with:
+          client-id: ${{ vars.ATTIC_TS_CLIENT_ID }}
+          audience: ${{ vars.ATTIC_TS_AUDIENCE }}
+          public-key: ${{ vars.ATTIC_PUBLIC_KEY }}
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
           name: cachix-closure-${{ matrix.system }}
           path: ${{ runner.temp }}/published
-      - name: Restore every non-upstream object without builds or credentials
+      - name: Restore every non-upstream object without builds
         shell: bash
+        env:
+          ATTIC_PUBLIC_KEY: ${{ vars.ATTIC_PUBLIC_KEY }}
         run: |
           set -euo pipefail
           export PUBLISHED_CLOSURE
           PUBLISHED_CLOSURE=$(cat "$RUNNER_TEMP/published/closure.json")
-          python3 tools/ci_cachix_restore.py
-          nix develop --option builders '' --command python tools/dev_smoke.py
-          nix build .#dev-environment --option builders '' --out-link "$RUNNER_TEMP/restored"
+          python3 tools/ci_cache_restore.py
+          nix develop --max-jobs 0 --option builders '' --command python tools/dev_smoke.py
+          nix build .#dev-environment --max-jobs 0 --option builders '' --out-link "$RUNNER_TEMP/restored"
           "$RUNNER_TEMP/restored/bin/ixyk-dev" python tools/dev_smoke.py
