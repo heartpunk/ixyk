@@ -22,6 +22,6 @@ jobs:
           - target: DifferentialEval
             declaration: lean_exe «ixyk-differential-eval» where
     name: paranoid (${{ matrix.target }})
-    uses: heartpunk/ifrl/.github/workflows/lean-paranoid.yml@0b176b3c1dfa814324f0d87988307c11d22f7f0f
+    uses: heartpunk/ifrl/.github/workflows/lean-paranoid.yml@6190c59280bf969de17b3eb7d3a27265d36dc79a
     with:
       default-declaration: ${{ matrix.declaration }}
