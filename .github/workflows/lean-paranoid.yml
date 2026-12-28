@@ -10,18 +10,31 @@ permissions:
   contents: read
 
 jobs:
-  paranoid:
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - target: Ixyk
-            declaration: lean_lib Ixyk
-          - target: GoldenCheck
-            declaration: lean_exe «ixyk-golden-check» where
-          - target: DifferentialEval
-            declaration: lean_exe «ixyk-differential-eval» where
-    name: paranoid (${{ matrix.target }})
-    uses: heartpunk/ifrl/.github/workflows/lean-paranoid.yml@6190c59280bf969de17b3eb7d3a27265d36dc79a
+  library:
+    name: paranoid (Ixyk)
+    uses: heartpunk/ifrl/.github/workflows/lean-paranoid.yml@4cd714fcb26d36809160f17f4c54326cf96f22c9
     with:
-      default-declaration: ${{ matrix.declaration }}
+      default-declaration: lean_lib Ixyk
+  golden:
+    name: paranoid (GoldenCheck)
+    uses: heartpunk/ifrl/.github/workflows/lean-paranoid.yml@4cd714fcb26d36809160f17f4c54326cf96f22c9
+    with:
+      default-declaration: lean_exe «ixyk-golden-check» where
+  differential:
+    name: paranoid (DifferentialEval)
+    uses: heartpunk/ifrl/.github/workflows/lean-paranoid.yml@4cd714fcb26d36809160f17f4c54326cf96f22c9
+    with:
+      default-declaration: lean_exe «ixyk-differential-eval» where
+
+  gate:
+    name: Paranoid gate
+    if: always()
+    needs: [library, golden, differential]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Require complete parity for every default target
+        env:
+          RESULTS: ${{ toJSON(needs) }}
+        run: |
+          jq -e 'length == 3 and all(.[]; .result == "success" and .outputs.verified == "true")' <<< "$RESULTS"
