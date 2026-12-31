@@ -14,7 +14,7 @@
       "pytest",
       "-q",
       "tools/ci_changes_test.py",
-      "tools/ci_cachix_restore_test.py",
+      "tools/ci_cache_restore_test.py",
       "tools/reapi_test.py"
     ]
   ],
