@@ -60,12 +60,11 @@ jobs:
         if: >-
           github.repository == 'heartpunk/ixyk' && github.event_name == 'push' &&
           github.ref == 'refs/heads/main' && vars.ATTIC_CI_ENABLED == 'true'
-        uses: heartpunk/ifrl/.github/actions/fleet-cache-read@fbb2e9809840d6d1631d96e37d6007da584e052c
+        uses: heartpunk/ifrl/.github/actions/fleet-cache-read@eb948d67b35d577644a575a9f7b8b9672cb6d905
         with:
           client-id: ${{ vars.ATTIC_TS_CLIENT_ID }}
           audience: ${{ vars.ATTIC_TS_AUDIENCE }}
-          cache-url: ${{ vars.ATTIC_FLEET_URL }}
-          fleet-public-key: ${{ vars.ATTIC_FLEET_PUBLIC_KEY }}
+          cache-url: ${{ vars.ATTIC_URL }}
           public-key: ${{ vars.ATTIC_PUBLIC_KEY }}
       - name: Realize and test explicit publication roots
         shell: bash
@@ -84,11 +83,11 @@ jobs:
         if: >-
           github.repository == 'heartpunk/ixyk' && github.event_name == 'push' &&
           github.ref == 'refs/heads/main' && vars.ATTIC_CI_ENABLED == 'true'
-        uses: heartpunk/ifrl/.github/actions/fleet-cache-publish@fbb2e9809840d6d1631d96e37d6007da584e052c
+        uses: heartpunk/ifrl/.github/actions/fleet-cache-publish@eb948d67b35d577644a575a9f7b8b9672cb6d905
         with:
           roots-directory: ${{ runner.temp }}/fleet-roots
-          cache-url: ${{ vars.ATTIC_FLEET_URL }}
-          attic-token: ${{ secrets.ATTIC_FLEET_PUSH_TOKEN }}
+          cache-url: ${{ vars.ATTIC_URL }}
+          attic-token: ${{ secrets.ATTIC_PUSH_TOKEN }}
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: cachix-closure-${{ matrix.system }}
@@ -123,12 +122,11 @@ jobs:
           extra_nix_config: |
             accept-flake-config = true
       - name: Configure the fleet cache
-        uses: heartpunk/ifrl/.github/actions/fleet-cache-read@fbb2e9809840d6d1631d96e37d6007da584e052c
+        uses: heartpunk/ifrl/.github/actions/fleet-cache-read@eb948d67b35d577644a575a9f7b8b9672cb6d905
         with:
           client-id: ${{ vars.ATTIC_TS_CLIENT_ID }}
           audience: ${{ vars.ATTIC_TS_AUDIENCE }}
-          cache-url: ${{ vars.ATTIC_FLEET_URL }}
-          fleet-public-key: ${{ vars.ATTIC_FLEET_PUBLIC_KEY }}
+          cache-url: ${{ vars.ATTIC_URL }}
           public-key: ${{ vars.ATTIC_PUBLIC_KEY }}
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
@@ -137,8 +135,8 @@ jobs:
       - name: Restore every non-upstream object without builds
         shell: bash
         env:
-          ATTIC_FLEET_URL: ${{ vars.ATTIC_FLEET_URL }}
-          ATTIC_FLEET_PUBLIC_KEY: ${{ vars.ATTIC_FLEET_PUBLIC_KEY }}
+          ATTIC_URL: ${{ vars.ATTIC_URL }}
+          ATTIC_PUBLIC_KEY: ${{ vars.ATTIC_PUBLIC_KEY }}
         run: |
           set -euo pipefail
           export PUBLISHED_CLOSURE

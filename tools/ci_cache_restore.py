@@ -80,6 +80,6 @@ def restore(raw, public_key, fleet_url):
 if __name__ == "__main__":
     restore(
         os.environ["PUBLISHED_CLOSURE"],
-        os.environ["ATTIC_FLEET_PUBLIC_KEY"],
-        os.environ["ATTIC_FLEET_URL"].rstrip("/"),
+        os.environ["ATTIC_PUBLIC_KEY"],
+        os.environ["ATTIC_URL"].rstrip("/"),
     )
