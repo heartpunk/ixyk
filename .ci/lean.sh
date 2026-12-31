@@ -1,10 +1,19 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-test "$(bazel --version)" = "bazel $(cat .bazelversion)"
+# nixpkgs builds this pinned release outside a Git checkout.
+bazel_pin="bazel $(cat .bazelversion)"
+bazel_actual=$(bazel --version)
+case "$bazel_actual" in
+  "$bazel_pin"|"$bazel_pin- (@non-git)") ;;
+  *) printf 'Expected %s, got %s\n' "$bazel_pin" "$bazel_actual" >&2; exit 1 ;;
+esac
 expected=$(sed -n 's|^leanprover/lean4:v||p' lean-toolchain)
 actual=$(lean --version | sed -n 's/^Lean (version \([^,]*\),.*/\1/p')
-test -n "$expected" && test "$actual" = "$expected"
+if [[ -z "$expected" || "$actual" != "$expected" ]]; then
+  printf 'Expected Lean %s, got %s\n' "$expected" "$actual" >&2
+  exit 1
+fi
 
 ifrl-bazel test --nobuild_tests_only //:all
 
