@@ -1,10 +1,11 @@
 """Exercise the Lean artifact CLI on the committed corpus and malformed models."""
 
+import argparse
 import copy
 import json
-from pathlib import Path
 import subprocess
 import tempfile
+from pathlib import Path
 
 
 def read_model(path: Path) -> dict:
@@ -16,7 +17,7 @@ def read_model(path: Path) -> dict:
     return json.loads(data)
 
 
-def check(workspace: Path) -> None:
+def check(workspace: Path, binary: Path | None = None) -> None:
     directory = workspace / "artifacts/golden"
     paths = sorted(directory.glob("*.model.json")) + sorted(
         directory.glob("*.model.json.zst")
@@ -34,7 +35,8 @@ def check(workspace: Path) -> None:
     }
     if {p.name for p in paths} != expected:
         raise ValueError("model files differ from the manifest")
-    binary = workspace / ".lake/build/bin/ixyk-golden-check"
+    if binary is None:
+        binary = workspace / ".lake/build/bin/ixyk-golden-check"
     subprocess.run([str(binary), *map(str, paths)], check=True)
     models = [read_model(path) for path in paths]
     executable = [
@@ -79,7 +81,7 @@ def check(workspace: Path) -> None:
             path = Path(temporary) / f"{name}.json"
             path.write_text(json.dumps(model))
             result = subprocess.run(
-                [str(binary), str(path)], capture_output=True, text=True
+                [str(binary), str(path)], capture_output=True, text=True, check=False
             )
             if result.returncode != 1:
                 raise ValueError(
@@ -89,4 +91,6 @@ def check(workspace: Path) -> None:
 
 
 if __name__ == "__main__":
-    check(Path.cwd())
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--executable", type=Path)
+    check(Path.cwd(), parser.parse_args().executable)

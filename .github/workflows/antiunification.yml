@@ -11,10 +11,11 @@ concurrency:
   group: au-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 jobs:
-  au:
-    name: Anti-unification tests
+  changes:
+    name: Select native replay inputs
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    outputs:
+      au: ${{ steps.changes.outputs.au }}
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
@@ -22,53 +23,32 @@ jobs:
           fetch-depth: 0
       - uses: ./.github/actions/changes # zizmor: ignore[self-repository] -- pinned actionlint does not yet support $/
         id: changes
-      - name: Detect staged feature
-        if: steps.changes.outputs.au == 'true'
-        id: feature
-        env:
-          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
-        run: |
-          if test -f antiunification/BUILD.bazel; then
-            echo 'present=true' >> "$GITHUB_OUTPUT"
-          elif test -n "$BASE_SHA" && git cat-file -e "$BASE_SHA:antiunification/BUILD.bazel" 2>/dev/null; then
-            echo 'Previously present anti-unification targets were removed' >&2
-            exit 1
-          else
-            echo 'Feature not present yet; test gate is staged.'
-          fi
+  au:
+    name: Anti-unification tests
+    needs: changes
+    if: needs.changes.outputs.au == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
       - uses: cachix/install-nix-action@b85815f71a6de0ddee80b8a80a98d43f4bcc66c7 # v31
-        if: steps.feature.outputs.present == 'true'
         with:
           github_access_token: ${{ github.token }}
           extra_nix_config: |
             accept-flake-config = true
       - name: Realize Python dependencies
-        if: steps.feature.outputs.present == 'true'
         run: nix develop --print-build-logs --command true
       - name: Realize the pinned REAPI launcher
-        if: steps.feature.outputs.present == 'true'
         run: nix build .#reapi --out-link "$RUNNER_TEMP/ixyk-reapi"
       - name: Run AU unit, property, and held-out instruction tests
-        if: steps.feature.outputs.present == 'true'
         run: |
           # This disposable Ubuntu runner restricts unprivileged namespaces.
+          mapfile -t targets < .ci/python-targets.txt
+          test "${#targets[@]}" -gt 0
+          for target in "${targets[@]}"; do
+            [[ "$target" =~ ^//(extractor|antiunification):[a-z0-9_]+_test$ ]]
+          done
           sudo "$RUNNER_TEMP/ixyk-reapi/bin/ixyk-reapi" --jobs 2 test \
-            --test_output=errors \
-            //antiunification:algebra_test \
-            //antiunification:algebra_property_test \
-            //extractor:model_syntax_property_test \
-            //extractor:concrete_eval_test \
-            //extractor:evidence_test \
-            //extractor:evidence_recording_test \
-            //extractor:evidence_integration_test \
-            //extractor:evidence_benchmark_test \
-            //extractor:fuzz_campaign_test \
-            //extractor:fuzz_inputs_test \
-            //extractor:acquire_cli_test \
-            //extractor:au_inputs_test \
-            //extractor:normalization_test \
-            //extractor:n_plus_one_test \
-            //extractor:instruction_schema_test \
-            //extractor:fuzz_stages_test \
-            //extractor:fuzz_bootstrap_test \
-            //extractor:fuzz_runner_test
+            --test_output=errors "${targets[@]}"

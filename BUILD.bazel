@@ -1,0 +1,68 @@
+# SPDX-FileCopyrightText: 2026 Sophie Smithburg
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+load("@ifrl//bazel/lean:defs.bzl", "lean_module")
+load("@ifrl//bazel/lean:lean_checks.bzl", "lean_check_test")
+load("@ifrl//bazel/lean:native.bzl", "lean_binary")
+
+_IMPORTS = {
+    "Ixyk.QfAbv.Syntax": [],
+    "Ixyk.QfAbv.Semantics": ["Ixyk.QfAbv.Syntax"],
+    "Ixyk.QfAbv.Sts": ["Ixyk.QfAbv.Semantics"],
+    "Ixyk.Artifact": ["Ixyk.QfAbv.Sts"],
+    "Ixyk": [
+        "Ixyk.QfAbv.Syntax",
+        "Ixyk.QfAbv.Semantics",
+        "Ixyk.QfAbv.Sts",
+        "Ixyk.Artifact",
+    ],
+    "Ixyk.GoldenCheck": ["Ixyk.Artifact"],
+    "Ixyk.DifferentialEval": ["Ixyk.Artifact"],
+}
+
+# Both native executables share the object files for their common imports.
+[
+    lean_module(
+        name = module,
+        package_name = "ixyk",
+        src = src,
+        emit_c = module != "Ixyk",
+        legacy = True,
+        module_name = module,
+        transitive_imports = True,
+        worker = True,
+        deps = [":" + dep for dep in _IMPORTS[module]],
+    )
+    for src in glob(
+        [
+            "Ixyk.lean",
+            "Ixyk/**/*.lean",
+        ],
+        allow_empty = False,
+    )
+    for module in [src[:-5].replace("/", ".")]
+]
+
+lean_binary(
+    name = "ixyk-golden-check",
+    root = ":Ixyk.GoldenCheck",
+    worker = True,
+)
+
+lean_binary(
+    name = "ixyk-differential-eval",
+    root = ":Ixyk.DifferentialEval",
+    worker = True,
+)
+
+lean_check_test(
+    name = "proof_audit_test",
+    artifacts = [],
+    check_args = [
+        "-DwarningAsError=true",
+        ".ci/ProofAudit.lean",
+    ],
+    data = ["//.ci:ProofAudit.lean"],
+    forbid_sorry_axiom = True,
+    deps = [":Ixyk"],
+)

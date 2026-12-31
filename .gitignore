@@ -11,3 +11,7 @@ ci-reports/
 ci-mutation-cache/
 .ifrl-ci/
 .pytest_cache/
+bazel-remote-grpc.log
+execution_log.binpb.zst
+ifrl-profile.json.gz
+ifrl-bazel.*/

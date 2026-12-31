@@ -55,6 +55,27 @@ _GOLDEN_ARTIFACTS = [
     if family.lower() not in _GOLDEN_OMISSIONS
 ]
 
+# These entry points also run as host scripts during CI and onboarding.
+# Keep their Python sources in the build without needing a live runner.
+py_library(
+    name = "host_tools",
+    srcs = [
+        "ci_cachix_restore.py",
+        "ci_changes.py",
+        "ci_golden.py",
+        "ci_lean.py",
+        "dev_check.py",
+        "dev_smoke.py",
+        "reapi_smoke.py",
+    ],
+)
+
+# Compile the CLI without acquiring the corpus during ordinary CI.
+py_binary(
+    name = "golden",
+    srcs = ["golden.py"],
+)
+
 py_binary(
     name = "update_golden",
     srcs = ["golden.py"],

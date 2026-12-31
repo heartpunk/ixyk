@@ -29,3 +29,18 @@ runs:
         BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha || github.event.before }}
         HEAD_SHA: ${{ github.event.pull_request.head.sha || github.event.merge_group.head_sha || github.sha }}
       run: python3 tools/ci_changes.py
+    - name: Require a definite decision for every optional job
+      shell: bash
+      env:
+        AU: ${{ steps.select.outputs.au }}
+        CACHE: ${{ steps.select.outputs.cache }}
+        DOCKER: ${{ steps.select.outputs.docker }}
+        NEWCOMER: ${{ steps.select.outputs.newcomer }}
+        BLANK_VM: ${{ steps.select.outputs.blank_vm }}
+      run: |
+        for choice in "$AU" "$CACHE" "$DOCKER" "$NEWCOMER" "$BLANK_VM"; do
+          if [[ "$choice" != true && "$choice" != false ]]; then
+            echo "Missing or malformed suite decision" >&2
+            exit 1
+          fi
+        done

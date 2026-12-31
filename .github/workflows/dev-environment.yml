@@ -15,9 +15,13 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  newcomer:
+  changes:
+    name: Select onboarding inputs
     runs-on: ubuntu-24.04
-    timeout-minutes: 45
+    timeout-minutes: 5
+    outputs:
+      newcomer: ${{ steps.changes.outputs.newcomer }}
+      blank_vm: ${{ steps.changes.outputs.blank_vm }}
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
@@ -25,19 +29,26 @@ jobs:
           fetch-depth: 0
       - uses: ./.github/actions/changes # zizmor: ignore[self-repository] -- pinned actionlint does not yet support $/
         id: changes
+
+  newcomer:
+    needs: changes
+    if: needs.changes.outputs.newcomer == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
       - uses: cachix/install-nix-action@b85815f71a6de0ddee80b8a80a98d43f4bcc66c7 # v31
-        if: steps.changes.outputs.newcomer == 'true'
         with:
           github_access_token: ${{ github.token }}
           extra_nix_config: |
             accept-flake-config = true
       - name: Realize the public development environment
-        if: steps.changes.outputs.newcomer == 'true'
         run: |
           nix develop --print-build-logs --command true
           nix build .#dev-environment --out-link "$RUNNER_TEMP/ixyk-dev"
       - name: Check shell and materialized environment with fresh homes
-        if: steps.changes.outputs.newcomer == 'true'
         shell: bash
         run: |
           test ! -e .bazelrc.local
@@ -49,15 +60,13 @@ jobs:
 
   blank-vm:
     name: Blank Ubuntu onboarding and REAPI
+    needs: changes
+    if: needs.changes.outputs.blank_vm == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           persist-credentials: false
-          fetch-depth: 0
-      - uses: ./.github/actions/changes # zizmor: ignore[self-repository] -- pinned actionlint does not yet support $/
-        id: changes
       - name: Test in a fresh Ubuntu cloud guest
-        if: steps.changes.outputs.blank_vm == 'true'
         run: bash tools/ci_blank_vm.sh

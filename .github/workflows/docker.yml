@@ -16,11 +16,12 @@ concurrency:
   queue: max
 
 jobs:
-  docker:
+  changes:
+    name: Select Docker inputs
     runs-on: ubuntu-24.04
-    timeout-minutes: 45
+    timeout-minutes: 5
     outputs:
-      changed: ${{ steps.changes.outputs.docker }}
+      docker: ${{ steps.changes.outputs.docker }}
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
@@ -28,17 +29,26 @@ jobs:
           fetch-depth: 0
       - uses: ./.github/actions/changes # zizmor: ignore[self-repository] -- pinned actionlint does not yet support $/
         id: changes
+
+  docker:
+    needs: changes
+    if: needs.changes.outputs.docker == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    outputs:
+      changed: ${{ needs.changes.outputs.docker }}
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
       - uses: cachix/install-nix-action@b85815f71a6de0ddee80b8a80a98d43f4bcc66c7 # v31
-        if: steps.changes.outputs.docker == 'true'
         with:
           github_access_token: ${{ github.token }}
           extra_nix_config: |
             accept-flake-config = true
       - name: Build and test the self-contained image
-        if: steps.changes.outputs.docker == 'true'
         run: bash tools/ci_docker.sh
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
-        if: steps.changes.outputs.docker == 'true'
         with:
           name: ixyk-dev-linux-amd64
           path: ${{ runner.temp }}/ixyk-dev.tar.gz

@@ -12,7 +12,7 @@ bazel_dep(name = "rules_python", version = "2.5.1")
 bazel_dep(name = "ifrl", version = "0.1.0")
 git_override(
     module_name = "ifrl",
-    commit = "c1cea549de71e22eb6231361bd532ee004996ac3",
+    commit = "5f67049576962b25e664515a1b1db4b8dc6eeb24",
     remote = "https://github.com/heartpunk/ifrl.git",
 )
 
@@ -20,7 +20,7 @@ angr_environment_repository = use_repo_rule("@ifrl//bazel/angr:repository.bzl", 
 
 angr_environment_repository(name = "shared_angr")
 
-coverage_runtime = use_repo_rule("//.ci:coverage.bzl", "coverage_runtime")
+coverage_runtime = use_repo_rule("@ifrl//bazel/python:coverage.bzl", "coverage_runtime")
 
 coverage_runtime(name = "ci_coverage_runtime")
 
