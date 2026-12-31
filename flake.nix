@@ -24,7 +24,32 @@
       environments = nixpkgs.lib.genAttrs systems (system:
         import ./nix/dev-environment.nix { inherit nixpkgs ifrl lean4-nix system; });
     in {
-      devShells = nixpkgs.lib.mapAttrs (_: env: { default = env.shell; }) environments;
+      devShells = nixpkgs.lib.mapAttrs (system: env:
+        let
+          pkgs = nixpkgs.legacyPackages.${system};
+          leanPkgs = import ifrl.inputs.nixpkgs {
+            inherit system;
+            overlays = [ (ifrl.lib.lean4-nix.readToolchainFile {
+              toolchain = ./lean-toolchain;
+              binary = true;
+            }) ];
+          };
+        in {
+          default = env.shell;
+          lean-ci = pkgs.mkShell {
+            # Keep the globally registered Python toolchain consistent with
+            # the ordinary shell without realizing XED for the Lean graph.
+            inherit (env) IXYK_NIX_PYTHON_RUNTIME;
+            packages = [
+              env.bazel
+              leanPkgs.lean
+              pkgs.git
+              pkgs.python312
+              pkgs.zstd
+              (import (ifrl.outPath + "/nix/bazel-ci.nix") { inherit pkgs; })
+            ];
+          };
+        }) environments;
       packages = nixpkgs.lib.mapAttrs (system: env: let
         pkgs = import nixpkgs { inherit system; };
         reapi = ifrl.lib.worker {

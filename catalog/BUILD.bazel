@@ -1,6 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Sophie Smithburg
 # SPDX-License-Identifier: GPL-3.0-or-later
 
+load("@rules_python//python:defs.bzl", "py_library")
 load(":validation_lanes.bzl", "validation_lanes", "validation_tier")
 load(":x86_64_probes.bzl", "X86_64_PROBES")
 
@@ -10,6 +11,15 @@ exports_files([
     "x86_64_probes.json",
     "x86_64_top_100.json",
 ])
+
+# Build the catalog tools without scheduling instruction acquisition.
+py_library(
+    name = "generators",
+    srcs = [
+        "generate_x86_64_probes.py",
+        "generate_x86_64_top_100.py",
+    ],
+)
 
 validation_lanes(
     name = "x86_64_top_100_fuzz",

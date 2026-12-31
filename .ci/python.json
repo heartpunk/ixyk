@@ -4,6 +4,7 @@
     "extractor",
     "tools"
   ],
+  "lint_sources": ["antiunification", "extractor", "tools", "catalog"],
   "pythonpath": [
     ".",
     "tools"

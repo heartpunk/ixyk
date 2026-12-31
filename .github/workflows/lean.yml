@@ -12,53 +12,35 @@ concurrency:
   cancel-in-progress: true
 jobs:
   lean:
+    uses: heartpunk/ifrl/.github/workflows/lean-baseline.yml@5f67049576962b25e664515a1b1db4b8dc6eeb24
+    with:
+      baseline-ref: 5f67049576962b25e664515a1b1db4b8dc6eeb24
+      nix-shell: '.#lean-ci'
+      bazel: true
+    secrets:
+      BUILDBUDDY_API_KEY: >-
+        ${{ vars.IFRL_BUILDBUDDY_MODE != 'local' &&
+            github.repository_owner == 'heartpunk' && github.repository == 'heartpunk/ixyk' &&
+            github.event.repository.owner.id == 114833 && github.event.repository.id == 1353984899 &&
+            github.event.repository.full_name == github.repository &&
+            github.actor && github.actor != 'dependabot[bot]' &&
+            ((github.event_name == 'push' && github.ref == 'refs/heads/main') ||
+             (github.event_name == 'pull_request' &&
+              github.event.pull_request.head.repo.id == github.event.repository.id &&
+              github.event.pull_request.head.repo.full_name == github.repository &&
+              github.event.pull_request.user.login && github.event.pull_request.user.login != 'dependabot[bot]')) &&
+            secrets.BUILDBUDDY_API_KEY || '' }}
+  verdict:
     name: Lean validation
+    if: always()
+    needs: [lean]
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 5
     steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
-        with:
-          persist-credentials: false
-          fetch-depth: 0
-      - uses: ./.github/actions/changes # zizmor: ignore[self-repository] -- pinned actionlint does not yet support $/
-        id: changes
-      - name: Detect staged feature
-        if: steps.changes.outputs.lean == 'true' || steps.changes.outputs.differential == 'true'
-        id: feature
+      - name: Require actual completion of the shared workflow
         env:
-          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+          RESULT: ${{ needs.lean.result }}
+          VERIFIED: ${{ needs.lean.outputs.verified }}
         run: |
-          if test -f lean-toolchain; then
-            echo 'present=true' >> "$GITHUB_OUTPUT"
-          elif test -n "$BASE_SHA" && git cat-file -e "$BASE_SHA:lean-toolchain" 2>/dev/null; then
-            echo 'Previously present Lean toolchain was removed' >&2
-            exit 1
-          else
-            echo 'Feature not present yet; test gate is staged.'
-          fi
-      - uses: cachix/install-nix-action@b85815f71a6de0ddee80b8a80a98d43f4bcc66c7 # v31
-        if: steps.feature.outputs.present == 'true'
-        with:
-          github_access_token: ${{ github.token }}
-          extra_nix_config: |
-            accept-flake-config = true
-      - name: Build Lean validation binaries
-        if: steps.feature.outputs.present == 'true'
-        run: |
-          # Variables in the quoted script are evaluated by the inner shell.
-          # shellcheck disable=SC2016
-          nix develop --command bash -euo pipefail -c '
-            expected=$(sed -n "s|^leanprover/lean4:v||p" lean-toolchain)
-            actual=$(lean --version | sed -n "s/^Lean (version \([^,]*\),.*/\1/p")
-            test -n "$expected" && test "$actual" = "$expected"
-            lake build Ixyk ixyk-golden-check ixyk-differential-eval
-          '
-      - name: Check artifact acceptance and rejection
-        if: steps.feature.outputs.present == 'true' && steps.changes.outputs.lean == 'true'
-        run: |
-          revision=$(jq -er '.nodes.nixpkgs.locked.rev' flake.lock)
-          nix shell "github:NixOS/nixpkgs/$revision#python312" "github:NixOS/nixpkgs/$revision#zstd" \
-            --command python tools/ci_lean.py
-      - name: Differential Python-Z3 versus Lean semantics
-        if: steps.feature.outputs.present == 'true' && steps.changes.outputs.differential == 'true'
-        run: nix shell --impure --file tools/lean_fuzz_env.nix --command python -m tools.lean_differential
+          test "$RESULT" = success
+          test "$VERIFIED" = true

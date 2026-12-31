@@ -83,7 +83,12 @@ in
 assert pkgs.bazel_9.version == bazelVersion;
 assert pkgs.lean.version == leanVersion;
 {
-  shell = pkgs.mkShell (environment // { inherit packages; });
+  inherit bazel;
+  inherit (environment) IXYK_NIX_PYTHON_RUNTIME;
+  shell = pkgs.mkShell (environment // {
+    IFRL_CI_ROOT = ifrl.outPath;
+    packages = packages ++ [ (import (ifrl.outPath + "/nix/bazel-ci.nix") { inherit pkgs; }) ];
+  });
   package = pkgs.buildEnv {
     name = "ixyk-dev-environment";
     meta.mainProgram = "ixyk-dev";
