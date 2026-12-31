@@ -62,7 +62,7 @@ class SelectionTest(unittest.TestCase):
 
     def test_cache_selection(self):
         for path in ("nix/dev-environment.nix", "flake.nix", "tools/xed_enc2.nix",
-                     ".github/workflows/cachix.yml", "tools/ci_cachix_restore.py"):
+                     ".github/workflows/cachix.yml", "tools/ci_cache_restore.py"):
             self.assertIn("cache", affected([path]))
         for path in ("README.md", "extractor/xed.py", "compose.reapi.yaml",
                      "nix/docker-image.nix", "tools/ci_blank_vm.sh", "unknown/file"):

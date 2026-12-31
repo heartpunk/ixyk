@@ -28,8 +28,8 @@ jobs:
         id: changes
       - name: Test CI dependency filters
         run: python3 -m unittest discover -s tools -p ci_changes_test.py
-      - name: Test public cache restore verification
-        run: python3 -m unittest discover -s tools -p ci_cachix_restore_test.py
+      - name: Test fleet cache restore verification
+        run: python3 -m unittest discover -s tools -p ci_cache_restore_test.py
       - name: Read the locked IFRL revision
         id: ifrl
         run: |

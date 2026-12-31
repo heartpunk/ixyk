@@ -50,7 +50,7 @@ mapfile -t targets < .ci/python-targets.txt
 set +e
 python3 -m pytest -q \
   tools/ci_changes_test.py \
-  tools/ci_cachix_restore_test.py \
+  tools/ci_cache_restore_test.py \
   tools/reapi_test.py
 tooling_status=$?
 bazel --batch --host_jvm_args=-Xmx2g test --jobs=2 --local_resources=memory=12000 \

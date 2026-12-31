@@ -11,7 +11,6 @@ from urllib.request import urlopen
 
 
 UPSTREAM = "https://cache.nixos.org"
-CACHIX = "https://ixyk.cachix.org"
 
 
 def validate_paths(raw):
@@ -40,18 +39,18 @@ def upstream_has(path):
         raise
 
 
-def restore(raw):
+def restore(raw, public_key, fleet_url):
     paths = validate_paths(raw)
     with ThreadPoolExecutor(max_workers=8) as pool:
         upstream = list(pool.map(upstream_has, paths))
     targets = [path for path, cached in zip(paths, upstream) if not cached]
     if not targets:
-        raise ValueError("no Cachix-dependent paths in published closure")
+        raise ValueError("no Attic-dependent paths in published closure")
     for path in targets:
         if Path(path).exists():
             raise ValueError(f"restore is not cold: {path}")
     print(
-        f"Restoring {len(targets)} Cachix-dependent paths; {sum(upstream)} upstream paths need no separate check",
+        f"Restoring {len(targets)} Attic-dependent paths; {sum(upstream)} upstream paths need no separate check",
         flush=True,
     )
     for path in targets:
@@ -69,14 +68,18 @@ def restore(raw):
             "",
             "--option",
             "substituters",
-            f"{CACHIX} {UPSTREAM}",
+            f"{fleet_url} {UPSTREAM}",
             "--option", "extra-trusted-public-keys",
-            "ixyk.cachix.org-1:BcMtFvSIYCFngmXH/S8028XN4katnbBRoD898nm3g3M=",
+            public_key,
         ],
         check=True,
     )
-    print("Full Cachix development closure restore verified", flush=True)
+    print("Full Attic development closure restore verified", flush=True)
 
 
 if __name__ == "__main__":
-    restore(os.environ["PUBLISHED_CLOSURE"])
+    restore(
+        os.environ["PUBLISHED_CLOSURE"],
+        os.environ["ATTIC_PUBLIC_KEY"],
+        os.environ["ATTIC_URL"].rstrip("/"),
+    )
