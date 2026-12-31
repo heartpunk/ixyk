@@ -22,17 +22,16 @@ jobs:
           fetch-depth: 0
       - uses: ./.github/actions/changes # zizmor: ignore[self-repository] -- pinned actionlint does not yet support $/
         id: changes
-  publish:
+  verify:
     needs: changes
-    # Keep the existing test matrix for repository branches; only main can publish.
     if: >-
       needs.changes.outputs.cache == 'true' &&
       github.repository == 'heartpunk/ixyk' &&
-      (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
+      (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) &&
+      !(github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.ATTIC_CI_ENABLED == 'true')
     permissions:
       contents: read
-      id-token: write
-    strategy:
+    strategy: &cache-platforms
       fail-fast: false
       matrix:
         include:
@@ -43,30 +42,24 @@ jobs:
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 45
     steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - &checkout
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           persist-credentials: false
-      - uses: cachix/install-nix-action@b85815f71a6de0ddee80b8a80a98d43f4bcc66c7 # v31
+      - &install-nix
+        uses: cachix/install-nix-action@b85815f71a6de0ddee80b8a80a98d43f4bcc66c7 # v31
         with:
           github_access_token: ${{ github.token }}
           extra_nix_config: |
             accept-flake-config = true
-      - uses: cachix/cachix-action@38b082610b782e7e93e209c35fd730d399dee866 # v17
+      - &read-cachix
+        uses: cachix/cachix-action@38b082610b782e7e93e209c35fd730d399dee866 # v17
         with:
           name: ixyk
           extraPullNames: ifrl
           skipPush: true
-      - name: Configure the fleet cache
-        if: >-
-          github.repository == 'heartpunk/ixyk' && github.event_name == 'push' &&
-          github.ref == 'refs/heads/main' && vars.ATTIC_CI_ENABLED == 'true'
-        uses: heartpunk/ifrl/.github/actions/fleet-cache-read@eb948d67b35d577644a575a9f7b8b9672cb6d905
-        with:
-          client-id: ${{ vars.ATTIC_TS_CLIENT_ID }}
-          audience: ${{ vars.ATTIC_TS_AUDIENCE }}
-          cache-url: ${{ vars.ATTIC_URL }}
-          public-key: ${{ vars.ATTIC_PUBLIC_KEY }}
-      - name: Realize and test explicit publication roots
+      - &test-roots
+        name: Realize and test explicit publication roots
         shell: bash
         run: |
           set -euo pipefail
@@ -79,21 +72,44 @@ jobs:
             nix build .#reapi --out-link "$roots/reapi"
           fi
           nix path-info --recursive "$roots"/* | jq -R . | jq -s . > "$RUNNER_TEMP/closure.json"
-      - name: Publish tested closures
-        if: >-
-          github.repository == 'heartpunk/ixyk' && github.event_name == 'push' &&
-          github.ref == 'refs/heads/main' && vars.ATTIC_CI_ENABLED == 'true'
-        uses: heartpunk/ifrl/.github/actions/fleet-cache-publish@eb948d67b35d577644a575a9f7b8b9672cb6d905
-        with:
-          roots-directory: ${{ runner.temp }}/fleet-roots
-          cache-url: ${{ vars.ATTIC_URL }}
-          attic-token: ${{ secrets.ATTIC_PUSH_TOKEN }}
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+      - &save-closure
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: cachix-closure-${{ matrix.system }}
           path: ${{ runner.temp }}/closure.json
           retention-days: 7
           if-no-files-found: error
+  publish:
+    needs: changes
+    if: >-
+      needs.changes.outputs.cache == 'true' &&
+      github.repository == 'heartpunk/ixyk' && github.event_name == 'push' &&
+      github.ref == 'refs/heads/main' && vars.ATTIC_CI_ENABLED == 'true'
+    permissions:
+      contents: read
+      id-token: write
+    strategy: *cache-platforms
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 45
+    steps:
+      - *checkout
+      - *install-nix
+      - *read-cachix
+      - name: Configure the fleet cache
+        uses: heartpunk/ifrl/.github/actions/fleet-cache-read@eb948d67b35d577644a575a9f7b8b9672cb6d905
+        with:
+          client-id: ${{ vars.ATTIC_TS_CLIENT_ID }}
+          audience: ${{ vars.ATTIC_TS_AUDIENCE }}
+          cache-url: ${{ vars.ATTIC_URL }}
+          public-key: ${{ vars.ATTIC_PUBLIC_KEY }}
+      - *test-roots
+      - name: Publish tested closures
+        uses: heartpunk/ifrl/.github/actions/fleet-cache-publish@eb948d67b35d577644a575a9f7b8b9672cb6d905
+        with:
+          roots-directory: ${{ runner.temp }}/fleet-roots
+          cache-url: ${{ vars.ATTIC_URL }}
+          attic-token: ${{ secrets.ATTIC_PUSH_TOKEN }}
+      - *save-closure
   restore:
     needs: publish
     if: >-
@@ -102,14 +118,7 @@ jobs:
     permissions:
       contents: read
       id-token: write
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - runner: ubuntu-24.04
-            system: x86_64-linux
-          - runner: macos-15
-            system: aarch64-darwin
+    strategy: *cache-platforms
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 20
     steps:
