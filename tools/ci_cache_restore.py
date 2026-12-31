@@ -11,7 +11,6 @@ from urllib.request import urlopen
 
 
 UPSTREAM = "https://cache.nixos.org"
-ATTIC = "http://abraxas.quetzal-celsius.ts.net:8080/fleet"
 
 
 def validate_paths(raw):
@@ -40,7 +39,7 @@ def upstream_has(path):
         raise
 
 
-def restore(raw, public_key):
+def restore(raw, public_key, fleet_url):
     paths = validate_paths(raw)
     with ThreadPoolExecutor(max_workers=8) as pool:
         upstream = list(pool.map(upstream_has, paths))
@@ -69,7 +68,7 @@ def restore(raw, public_key):
             "",
             "--option",
             "substituters",
-            f"{ATTIC} {UPSTREAM}",
+            f"{fleet_url} {UPSTREAM}",
             "--option", "extra-trusted-public-keys",
             public_key,
         ],
@@ -79,4 +78,8 @@ def restore(raw, public_key):
 
 
 if __name__ == "__main__":
-    restore(os.environ["PUBLISHED_CLOSURE"], os.environ["ATTIC_PUBLIC_KEY"])
+    restore(
+        os.environ["PUBLISHED_CLOSURE"],
+        os.environ["ATTIC_FLEET_PUBLIC_KEY"],
+        os.environ["ATTIC_FLEET_URL"].rstrip("/"),
+    )

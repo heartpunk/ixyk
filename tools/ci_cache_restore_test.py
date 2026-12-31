@@ -6,12 +6,13 @@ import unittest
 from unittest.mock import MagicMock, patch
 from urllib.error import HTTPError, URLError
 
-from ci_cache_restore import ATTIC, UPSTREAM, restore, upstream_has, validate_paths
+from ci_cache_restore import UPSTREAM, restore, upstream_has, validate_paths
 
 
 PYTHON = "/nix/store/" + "a" * 32 + "-python-env"
 XED = "/nix/store/" + "b" * 32 + "-ixyk-xed-enc2"
 UPSTREAM_PATH = "/nix/store/" + "c" * 32 + "-bash"
+ATTIC = "https://cache.example.org/fleet"
 PUBLIC_KEY = "test-fleet:" + "a" * 43 + "="
 
 
@@ -67,7 +68,7 @@ class ClosureTest(unittest.TestCase):
             patch("ci_cache_restore.Path.exists", return_value=False),
             patch("ci_cache_restore.subprocess.run") as run,
         ):
-            restore(json.dumps([PYTHON, XED, UPSTREAM_PATH]), PUBLIC_KEY)
+            restore(json.dumps([PYTHON, XED, UPSTREAM_PATH]), PUBLIC_KEY, ATTIC)
             run.assert_called_once_with(
                 [
                     "nix-store",
@@ -98,7 +99,7 @@ class ClosureTest(unittest.TestCase):
             ),
             self.assertRaises(subprocess.CalledProcessError),
         ):
-            restore(json.dumps([XED]), PUBLIC_KEY)
+            restore(json.dumps([XED]), PUBLIC_KEY, ATTIC)
 
     def test_warm_or_upstream_only_closure_rejected(self):
         for cached, exists in [(True, False), (False, True)]:
@@ -109,7 +110,7 @@ class ClosureTest(unittest.TestCase):
                 patch("ci_cache_restore.subprocess.run") as run,
                 self.assertRaises(ValueError),
             ):
-                restore(json.dumps([XED]), PUBLIC_KEY)
+                restore(json.dumps([XED]), PUBLIC_KEY, ATTIC)
             run.assert_not_called()
 
 
